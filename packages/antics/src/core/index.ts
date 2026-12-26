@@ -55,12 +55,22 @@ export interface AnticProps {
   to?: string
 }
 
+function parseMD(s: string): number {
+  const m = /^(\d{1,2})-(\d{1,2})$/.exec(s.trim())
+  const mo = m ? +m[1] : 0
+  const d = m ? +m[2] : 0
+  if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return mo * 100 + d
+  console.warn(`[antics] Invalid date "${s}" (expected "MM-DD")`)
+  return NaN
+}
+
 /** Is `now` inside the yearly `"MM-DD"` window? No window means always. */
 export function inWindow(from?: string, to?: string, now: Date = new Date()): boolean {
   if (!from || !to) return true
   const n = (now.getMonth() + 1) * 100 + now.getDate()
-  const f = +from.replace('-', '')
-  const t = +to.replace('-', '')
+  const f = parseMD(from)
+  const t = parseMD(to)
+  if (Number.isNaN(f) || Number.isNaN(t)) return false
   return f <= t ? n >= f && n <= t : n >= f || n <= t
 }
 
